@@ -39,9 +39,7 @@ fedda_joint/
 
 1. **Prepare the Data**: Place your dataset in the `data/` directory. Ensure that the data is properly formatted and split into training and validation sets.
 
-2. **Configure the Project**: Open the `config.yaml` file and adjust the settings according to your needs. This file contains parameters such as the number of clients, batch size, number of rounds, and model hyperparameters.
-
-3. **Start the Project**:
+2. **Start the Project**:
    - Open a terminal and navigate to the project directory.
    - Run the server script using the following command:
    
@@ -56,15 +54,3 @@ For FedDA_joint:
 cd fedda_joint
 flwr run
 ```
-
-### Notes
-
-- **Data Privacy**: Ensure that the data on each client is kept private and not shared directly with the server. The federated learning framework ensures that only model updates are communicated between clients and the server.
-- **Model Customization**: You can customize the model architecture by modifying the files in the `Segformer.py` directory. 
-- **Scalability**: This project can be scaled to include more clients by simply running additional instances of the client script with different client IDs.
-
-## Conclusion
-
-This project provides a basic setup for federated learning using PyTorch, MMsegmentation, and Flower. It is designed to be flexible and extensible, allowing you to experiment with different models, datasets, and federated learning strategies. Feel free to modify and enhance the project to suit your specific needs.
-
-If you have any questions or encounter any issues, please feel free to reach out. Happy coding!
