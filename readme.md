@@ -57,8 +57,6 @@ cd fedda_joint
 flwr run
 ```
 
-5. **Monitor the Training Process**: The server will log the progress of the federated learning process, including the loss and accuracy metrics for each round.
-
 ### Notes
 
 - **Data Privacy**: Ensure that the data on each client is kept private and not shared directly with the server. The federated learning framework ensures that only model updates are communicated between clients and the server.
