@@ -89,51 +89,6 @@ def train(net, trainloader, epochs, device, target_feature):
     print(f" {avg_train_loss:.4f}")
     return avg_train_loss, feature_reduced
 
-def train_(net, trainloader, epochs, device):
-    """Train the model on the training set."""
-    os.makedirs('./feature', exist_ok=True)
-
-    net.to(device)  # move model to GPU if available
-    criterion = nn.CrossEntropyLoss(ignore_index=255)
-    optimizer = optim.AdamW(net.parameters(), lr=0.001, weight_decay=0.01)
-    
-    feature_list = []
-    scheduler = optim.lr_scheduler.ReduceLROnPlateau(
-        optimizer, 'min', patience=5, factor=0.5, verbose=True
-    )
-    net.train()
-    total_loss = 0.0
-    for _ in range(epochs):
-        for batch_idx, (images, labels) in enumerate(trainloader):
-            images, labels = images.to(device), labels.to(device)
-            
-            feature, outputs = net(images)
-            loss = criterion(outputs, labels)
-            
-            optimizer.zero_grad()
-            loss.backward()
-            optimizer.step()
-            feature_list.append(feature)
-            total_loss += loss.item()
-        
-        avg_train_loss = total_loss / len(trainloader)
-
-        scheduler.step(avg_train_loss)
-
-    feature_all = torch.cat(feature_list, dim=0)
-
-    batch_size = feature_all.shape[0]
-
-    target_size = 256
-
-    random_indices = torch.randperm(batch_size)[:target_size]  
-
-    feature_reduced = feature_all[random_indices]
-
-    
-    print(f"{avg_train_loss:.4f}")
-    return avg_train_loss, feature_reduced
-
 
 def select_client(recent_client, num_client):
     now_client = int(recent_client) 
