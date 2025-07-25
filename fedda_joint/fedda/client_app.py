@@ -75,7 +75,7 @@ class FlowerClient(NumPyClient):
 
     def fit(self, parameters, config):
         self.set_weights(parameters)
-        train_loss = train_(
+        train_loss = train(
             self.net,
             self.trainloader,
             self.local_epochs,
