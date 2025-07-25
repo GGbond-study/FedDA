@@ -44,7 +44,7 @@ fedda_joint/
 3. **Start the Project**:
    - Open a terminal and navigate to the project directory.
    - Run the server script using the following command:
-   - 
+   
 For FedDA-cyclic:
 ```bash
 cd fedda_cyclic 
