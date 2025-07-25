@@ -76,19 +76,16 @@ class FlowerClient(NumPyClient):
     def fit(self, parameters, config):
         self.set_weights(parameters)
         
-        if config["current_round"] < 3:
-            train_loss, feature_all = train_(self.net, self.trainloader, self.local_epochs, self.device)
-        else:
-            target_client = select_client(recent_client=self.partition_id, num_client=2)
-            target_feature = torch.from_numpy(parameters[-1][int(target_client)])
-            target_feature = target_feature.to(self.device)
-            train_loss, feature_all = train(
-                self.net,
-                self.trainloader,
-                self.local_epochs,
-                self.device,
-                target_feature,
-            )
+        target_client = select_client(recent_client=self.partition_id, num_client=2)
+        target_feature = torch.from_numpy(parameters[-1][int(target_client)])
+        target_feature = target_feature.to(self.device)
+        train_loss, feature_all = train(
+            self.net,
+            self.trainloader,
+            self.local_epochs,
+            self.device,
+            target_feature,
+        )
 
         para = self.get_weights()
         para.append(self.partition_id)
