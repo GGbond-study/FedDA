@@ -17,57 +17,6 @@ from tqdm import tqdm
 from .test import calculate_dice_per_sample
 
 
-def train_(net, trainloader, epochs, proximal_mu, device):
-    """Train the model on the training set."""
-    net.to(device)  # move model to GPU if available
-    criterion = nn.CrossEntropyLoss(ignore_index=255)
-    criterion_bce = nn.BCEWithLogitsLoss()
-    optimizer = optim.AdamW(net.parameters(), lr=1e-3, weight_decay=0.01)
-    #optimizer_d = optim.SGD(net.parameters(), lr=0, momentum=0.9, weight_decay=0.01)
-
-    global_net = copy.deepcopy(net)
-    global_net.eval()
-    for param in global_net.parameters():
-        param.requires_grad = False
-
-    scheduler = optim.lr_scheduler.ReduceLROnPlateau(
-        optimizer, 'min', patience=5, factor=0.5, verbose=True
-    )
-    net.train()
-    total_loss = 0.0
-    for _ in range(epochs):
-        for batch_idx, (images, labels) in enumerate(trainloader):
-            images, labels = images.to(device), labels.to(device)
-            batch = images.shape[0]
-            true = torch.ones(batch).to(device)
-            false = torch.zeros(batch).to(device)
-
-            other_feature, _ = global_net(images)
-
-            true_prob, false_prob, seg_logits = net(images, other_feature)
-
-            #loss_cross = (criterion_bce(true_prob, true) + criterion_bce(false_prob, false))/2
-            loss = criterion(seg_logits, labels) 
-            
-
-            optimizer.zero_grad()
-            loss.backward()
-            for name, param in net.named_parameters():
-                if "backbone" not in name and "decode_head" not in name:
-                    param.requires_grad = False
-            optimizer.step()
-
-            for param in net.parameters():
-                param.requires_grad = True
-
-            total_loss += (loss).item()
-        
-        avg_train_loss = total_loss / len(trainloader)
-
-        scheduler.step(avg_train_loss)
-    print(f"avg_train_loss : {avg_train_loss:.4f}")
-    return avg_train_loss
-
 
 def train(net, trainloader, epochs, device):
     """Train the model on the training set."""
@@ -110,7 +59,7 @@ def train(net, trainloader, epochs, device):
                 if "discriminator" in name:
                     param.requires_grad = False
             
-            loss_seg = criterion(seg_logits, labels)
+            loss_seg = criterion(seg_logits, labels) + (criterion_bce(true_prob, true) + criterion_bce(false_prob, false))/2
             
             optimizer.zero_grad()
             loss_seg.backward()
@@ -123,25 +72,18 @@ def train(net, trainloader, epochs, device):
                 if "decode_head" in name:
                     param.requires_grad = False
             
-            true_prob, false_prob, seg_logits = net(images, other_feature)
-
-
-            optimizer_d.zero_grad()
-            loss_d = (criterion_bce(true_prob, true) + criterion_bce(false_prob, false))/2
-            loss_d.backward()
             
+            optimizer_d.zero_grad()
             optimizer_d.step()
             
             for param in net.parameters():
                 param.requires_grad = True
-            
+
             total_loss += loss_seg.item()
-            total_loss_d += loss_d.item()
         
         avg_train_loss = total_loss / len(trainloader)
-        avg_train_loss_d = total_loss_d / len(trainloader)
         scheduler.step(avg_train_loss)
-        scheduler_d.step(avg_train_loss_d)
+        scheduler_d.step(avg_train_loss)
     
     print(f"avg_train_loss: {avg_train_loss:.4f}")
     return avg_train_loss

@@ -75,21 +75,13 @@ class FlowerClient(NumPyClient):
 
     def fit(self, parameters, config):
         self.set_weights(parameters)
-        if self.partition_id == 2:
-            train_loss = train(
-                self.net,
-                self.trainloader,
-                self.local_epochs,
-                self.device,
-            )
-        else:
-            train_loss = train_(
-                self.net,
-                self.trainloader,
-                self.local_epochs,
-                0.01,
-                self.device,
-            )
+        train_loss = train_(
+            self.net,
+            self.trainloader,
+            self.local_epochs,
+            0.01,
+            self.device,
+        )
         return (
             self.get_weights(),
             len(self.trainloader.dataset),
